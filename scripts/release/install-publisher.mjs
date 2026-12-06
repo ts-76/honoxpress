@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { appendFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { loadPublisherPolicy, requestBytes, verifyPublisher } from "./publisher.mjs";
+import { adaptPublisherTar } from "./publisher-tar.mjs";
 import { sha256 } from "./release-gate.mjs";
 
 const policy = loadPublisherPolicy();
@@ -54,8 +55,8 @@ await extract(policy.distribution.url, policy.distribution.integrity, runtime, t
 const manifestPath = path.join(runtime, "package.json");
 const manifest = JSON.parse(readFileSync(manifestPath));
 assert.equal(manifest.version, policy.version);
-// The upstream manifest remains unchanged. The lock intentionally selects
-// security-fixed glob and minimatch outside upstream ranges; see PUBLISHER.md.
+// Keep the upstream dependency ranges. The private lock selects security-fixed
+// dependencies outside those ranges; see PUBLISHER.md.
 // Never install dependencies or run lifecycle scripts at stage time.
 for (const key of ["devDependencies", "workspaces", "scripts"]) delete manifest[key];
 manifest.private = true;
@@ -81,6 +82,28 @@ await Promise.all(
     }
   }),
 );
+
+// The default bundles embed minimatch. The raw modules load the audited dependency.
+const globRoot = path.join(runtime, "node_modules/glob");
+const globManifestPath = path.join(globRoot, "package.json");
+const glob = JSON.parse(readFileSync(globManifestPath, "utf8"));
+for (const [condition, format, field] of [
+  ["require", "commonjs", "main"],
+  ["import", "esm", "module"],
+]) {
+  const bundled = `./dist/${format}/index.min.js`;
+  const raw = `./dist/${format}/index.js`;
+  assert.equal(glob.exports["."][condition].default, bundled);
+  assert.equal(glob.exports["./raw"][condition].default, raw);
+  assert.equal(glob[field], bundled);
+  glob.exports["."][condition] = glob.exports["./raw"][condition];
+  glob[field] = raw;
+  rmSync(path.join(globRoot, bundled));
+  rmSync(path.join(globRoot, bundled + ".map"));
+}
+writeFileSync(globManifestPath, JSON.stringify(glob, null, 2) + "\n");
+adaptPublisherTar(runtime);
+
 const cli = path.join(runtime, policy.distribution.entry);
 verifyPublisher(cli, policy, { local });
 const output = execFileSync(process.execPath, [cli, "--version"], {

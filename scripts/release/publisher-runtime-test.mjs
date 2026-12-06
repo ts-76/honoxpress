@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { execFileSync, spawn } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile, mkdir } from "node:fs/promises";
 import { createServer } from "node:http";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -25,10 +26,12 @@ try {
   await mkdir(output);
   await writeFile(
     path.join(pkg, "package.json"),
-    JSON.stringify({ name: "publisher-fixture", version: "1.0.0" }),
+    JSON.stringify({ name: "publisher-fixture", version: "1.0.0", bin: "bin/fixture.js" }),
   );
   await writeFile(path.join(pkg, ".npmignore"), "*.secret\nprivate/\n");
   await writeFile(path.join(pkg, "index.js"), "export const ok = true;\n");
+  await mkdir(path.join(pkg, "bin"));
+  await writeFile(path.join(pkg, "bin/fixture.js"), "#!/usr/bin/env node\n", { mode: 0o644 });
   await writeFile(path.join(pkg, "hidden.secret"), "must not ship\n");
   await mkdir(path.join(pkg, "private"));
   await writeFile(path.join(pkg, "private", "notes.txt"), "must not ship\n");
@@ -81,7 +84,16 @@ try {
     .trim()
     .split("\n")
     .sort();
-  assert.deepEqual(names, ["package/index.js", "package/package.json"]);
+  assert.deepEqual(names, ["package/bin/fixture.js", "package/index.js", "package/package.json"]);
+  const bin = pack[0].files.find(({ path }) => path === "bin/fixture.js");
+  assert.equal(bin?.mode & 0o111, 0o111, "Pack must make declared bins executable");
+  const pacote = createRequire(cli)("pacote");
+  const extracted = path.join(root, "extracted");
+  await pacote.extract(archive, extracted, { cache: env.npm_config_cache });
+  assert.equal(
+    await readFile(path.join(extracted, "index.js"), "utf8"),
+    "export const ok = true;\n",
+  );
   const before = createHash("sha256")
     .update(await readFile(archive))
     .digest("hex");
@@ -114,7 +126,9 @@ try {
   );
   await run(["version", "1.0.1", "--no-git-tag-version", "--ignore-scripts"], pkg);
   assert.equal(JSON.parse(await readFile(path.join(pkg, "package.json"), "utf8")).version, "1.0.1");
-  console.log("Publisher pack, ignore rules, version and loopback-only dry-runs passed");
+  console.log(
+    "Publisher pack, ignore rules, extraction, version and loopback-only dry-runs passed",
+  );
 } finally {
   await new Promise((resolve) => server.close(resolve));
   await rm(root, { recursive: true, force: true });
