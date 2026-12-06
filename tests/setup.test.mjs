@@ -16,6 +16,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import "./starter-policy.test.mjs";
 
 const cli = resolve(dirname(fileURLToPath(import.meta.url)), "../packages/docs/bin/honoxpress.mjs");
 
