@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { acceptance } from "../acceptance-bar.mjs";
+import { checkExampleReports, checkPackageReport } from "../acceptance-bar.mjs";
 
 export const registry = "https://registry.npmjs.org/";
 export const repository = "https://github.com/ts-76/honoxpress.git";
@@ -84,8 +84,14 @@ export async function inspectArtifact({ root = process.cwd(), artifactRoot = roo
   assert.equal(evidence.externalConsumer.packageInstalledFromTarball, true);
   assert.equal(evidence.externalConsumer.workspaceOrSourceLinks, false);
   assert.equal(evidence.externalConsumer.packageStaleOutputRemoved, true);
-  assert.equal(evidence.validation.buildTests, acceptance.buildTests);
-  assert.equal(evidence.validation.browserTests, acceptance.browserTests);
+  const reports = await json(path.join(artifactRoot, "artifacts/consumer-test-reports.json"));
+  for (const [suite, count] of Object.entries(checkExampleReports(reports))) {
+    assert.equal(
+      evidence.validation[suite],
+      count,
+      `Consumer evidence disagrees with the ${suite} report`,
+    );
+  }
   assert.equal(evidence.validation.clientSSGWorker, "passed");
   assert.equal(evidence.validation.cfBuild, "passed");
   for (const key of [
@@ -105,10 +111,7 @@ export async function inspectArtifact({ root = process.cwd(), artifactRoot = roo
   assert.equal(evidence.starter.developmentHttp.demoStatus, 200);
   for (const target of ["worker", "client"])
     assert.deepEqual(evidence.graphs[target].docsCompilerOrBuildModules, []);
-  const unit = await json(path.join(artifactRoot, "artifacts/package-tests.json"));
-  assert.equal(unit.success, true);
-  assert.equal(unit.numPassedTests, acceptance.packageTests);
-  assert.equal(unit.numFailedTests, 0);
+  checkPackageReport(await json(path.join(artifactRoot, "artifacts/package-tests.json")));
   return {
     pkg,
     tarball,

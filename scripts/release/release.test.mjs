@@ -19,7 +19,7 @@ import {
   hasReleaseNotes,
 } from "./release-gate.mjs";
 import { dryRunTarball } from "./release-dry-run.mjs";
-import { acceptance } from "../acceptance-bar.mjs";
+import { expectedTests } from "../acceptance-bar.mjs";
 
 const pkg = {
   name: "honoxpress",
@@ -40,7 +40,7 @@ const texts = {
   licenseText: "Synthetic test fixture; no project license decision",
   changelog: `## ${pkg.version}`,
 };
-const fixture = async (t) => {
+const fixture = async (t, { packageTests = expectedTests.packageTests } = {}) => {
   const root = await mkdtemp(path.join(tmpdir(), "honoxpress-release-fixture-"));
   t.after(() => rm(root, { recursive: true, force: true }));
   for (const directory of ["packages/docs/evidence", "artifacts/package", "package"])
@@ -57,6 +57,19 @@ const fixture = async (t) => {
     cwd: path.join(root, "package"),
     stdio: "pipe",
   });
+  const passingBrowserReport = (expected) => ({
+    stats: { expected, skipped: 0, unexpected: 0, flaky: 0 },
+  });
+  await save("artifacts/consumer-test-reports.json", {
+    buildTests: {
+      success: true,
+      numTotalTests: expectedTests.buildTests,
+      numPassedTests: expectedTests.buildTests,
+      numFailedTests: 0,
+    },
+    browserTests: passingBrowserReport(expectedTests.browserTests),
+    hmrTests: passingBrowserReport(expectedTests.hmrTests),
+  });
   await save("packages/docs/evidence/consumer.json", {
     commit: "fixture-commit",
     package: pkg,
@@ -68,8 +81,9 @@ const fixture = async (t) => {
       packageStaleOutputRemoved: true,
     },
     validation: {
-      buildTests: acceptance.buildTests,
-      browserTests: acceptance.browserTests,
+      buildTests: expectedTests.buildTests,
+      browserTests: expectedTests.browserTests,
+      hmrTests: expectedTests.hmrTests,
       clientSSGWorker: "passed",
       cfBuild: "passed",
     },
@@ -93,7 +107,8 @@ const fixture = async (t) => {
   });
   await save("artifacts/package-tests.json", {
     success: true,
-    numPassedTests: acceptance.packageTests,
+    numTotalTests: packageTests,
+    numPassedTests: packageTests,
     numFailedTests: 0,
   });
   return { root, tarball, commit: "fixture-commit", ref: `refs/tags/v${pkg.version}` };
@@ -163,6 +178,21 @@ await test("modified bytes, stale commit and unsuccessful quality evidence fail 
   await assert.rejects(inspectArtifact(input));
   await writeFile(input.tarball, "changed tarball");
   await assert.rejects(inspectArtifact(input), /SHA256 changed/);
+});
+await test("a release rejects a report one package test short (ee2c361)", async (t) => {
+  const input = await fixture(t, { packageTests: expectedTests.packageTests - 1 });
+  await assert.rejects(inspectArtifact(input), /packageTests: unexpected passed test count/);
+});
+await test("release evidence must agree with the external consumer HMR report", async (t) => {
+  const input = await fixture(t);
+  const file = path.join(input.root, "packages/docs/evidence/consumer.json");
+  const evidence = JSON.parse(await readFile(file, "utf8"));
+  evidence.validation.hmrTests -= 1;
+  await writeFile(file, JSON.stringify(evidence));
+  await assert.rejects(
+    inspectArtifact(input),
+    /Consumer evidence disagrees with the hmrTests report/,
+  );
 });
 await test("published duplicate, new-package bootstrap and registry outage stop OIDC stage", async () => {
   const response = (status, value = {}) => ({ status, json: async () => value });

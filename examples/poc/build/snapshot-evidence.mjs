@@ -5,7 +5,11 @@ import { mkdir, readFile, writeFile, copyFile, readdir } from "node:fs/promises"
 import { platform, arch } from "node:os";
 import path from "node:path";
 import { version as underlyingVite } from "vite-plus";
-import { acceptance } from "../../../scripts/acceptance-bar.mjs";
+import {
+  checkExampleReports,
+  checkPackageReport,
+  readExampleReports,
+} from "../../../scripts/acceptance-bar.mjs";
 
 const json = async (file) => JSON.parse(await readFile(file, "utf8"));
 const versions = {};
@@ -39,21 +43,11 @@ if (!cfExecutable || cfExecutable.includes("node_modules/.bin"))
 const cfVersion = execFileSync(cfExecutable, ["--version"], { encoding: "utf8" });
 versions.cf = cfVersion.match(/v(\d+\.\d+\.\d+(?:-[\w.]+)?)/)?.[1];
 if (!versions.cf) throw new Error("Unable to read global cf version");
-const unit = await json("dist/evidence/unit-tests.json");
-if (unit.numPassedTests !== acceptance.buildTests || unit.numFailedTests !== 0 || !unit.success)
-  throw new Error("Unit verification is incomplete");
-const packageTests = await json("../../artifacts/package-tests.json");
-if (
-  packageTests.numPassedTests !== acceptance.packageTests ||
-  packageTests.numFailedTests !== 0 ||
-  !packageTests.success
-)
-  throw new Error("Package verification is incomplete");
+const packageTests = checkPackageReport(await json("../../artifacts/package-tests.json"));
+const reports = await readExampleReports("dist/evidence");
+const { buildTests, hmrTests } = checkExampleReports(reports);
 const cfBuild = await json("dist/evidence/cf-build.json");
 if (!cfBuild.passed) throw new Error("cf verification is incomplete");
-const browser = await json("dist/evidence/browser-tests.json");
-if (browser.stats.unexpected !== 0 || browser.stats.expected !== acceptance.browserTests)
-  throw new Error("Browser verification is incomplete");
 const outputs = {};
 for (const file of [
   "dist/worker/index.js",
@@ -90,7 +84,7 @@ for (const name of ["english", "japanese", "mobile", "dark"]) {
   if (!screenshot) throw new Error(`Missing production screenshot: ${name}`);
   await copyFile(`test-results/${screenshot}`, `evidence/screenshots/${name}.png`);
 }
-const tests = browser.suites.flatMap((s) =>
+const tests = reports.browserTests.suites.flatMap((s) =>
   s.specs.flatMap((spec) =>
     spec.tests.map((t) => ({
       project: t.projectName,
@@ -116,8 +110,9 @@ await writeFile(
       graphs,
       browserTests: tests,
       typecheck: "passed",
-      packageTests: { passed: packageTests.numPassedTests, failed: packageTests.numFailedTests },
-      buildTests: { passed: unit.numPassedTests, failed: unit.numFailedTests },
+      packageTests: { passed: packageTests, failed: 0 },
+      buildTests: { passed: buildTests, failed: 0 },
+      hmrTests: { passed: hmrTests, failed: 0 },
       cfBuild,
       cfDryRun: "passed; prebuilt; no upload or deployment",
       cfTypes: "passed",

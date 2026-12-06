@@ -16,7 +16,7 @@ import { metadataBlockers, approvedMetadataBlockers } from "./release/release-ga
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { acceptance } from "./acceptance-bar.mjs";
+import { checkExampleReports, readExampleReports } from "./acceptance-bar.mjs";
 import { verifyStarter } from "./verify-starter.mjs";
 
 const root = process.cwd();
@@ -220,17 +220,9 @@ try {
     }).catch(() => {});
   throw error;
 }
-const unit = await json(path.join(consumer, "dist/evidence/unit-tests.json"));
-const browser = await json(path.join(consumer, "dist/evidence/browser-tests.json"));
-const hmr = await json(path.join(consumer, "dist/evidence/hmr-tests.json"));
+const reports = await readExampleReports(path.join(consumer, "dist/evidence"));
+const testCounts = checkExampleReports(reports);
 const cf = await json(path.join(consumer, "dist/evidence/cf-build.json"));
-assert.equal(unit.numPassedTests, acceptance.buildTests);
-assert.equal(unit.numFailedTests, 0);
-assert.equal(unit.success, true);
-assert.equal(browser.stats.expected, acceptance.browserTests);
-assert.equal(browser.stats.unexpected, 0);
-assert.equal(hmr.stats.expected, acceptance.hmrTests);
-assert.equal(hmr.stats.unexpected, 0);
 assert.equal(cf.passed, true);
 const graphs = {};
 for (const target of ["worker", "client"]) {
@@ -278,9 +270,7 @@ const evidence = {
     templatesAndCss: "passed",
     staticChecks: "passed; deny-warnings",
     clientSSGWorker: "passed",
-    buildTests: unit.numPassedTests,
-    browserTests: browser.stats.expected,
-    hmrTests: hmr.stats.expected,
+    ...testCounts,
     cfBuild: "passed",
     cfDryRun: "passed; no deployment",
   },
@@ -293,6 +283,10 @@ const evidence = {
   npmPublish: "not executed",
   cloudflareDeployment: "not executed",
 };
+await writeFile(
+  path.join(artifacts, "consumer-test-reports.json"),
+  JSON.stringify(reports, null, 2) + "\n",
+);
 await mkdir(path.join(packageRoot, "evidence"), { recursive: true });
 await writeFile(
   path.join(packageRoot, "evidence/consumer.json"),
