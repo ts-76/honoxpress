@@ -1,4 +1,5 @@
 import { isBuildOnlyModule } from "../scripts/runtime-compiler-guard.mjs";
+import "./version-claims.test.mjs";
 import { spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
 import {
@@ -16,7 +17,6 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import "./version-claims.test.mjs";
 
 const cli = resolve(dirname(fileURLToPath(import.meta.url)), "../packages/docs/bin/honoxpress.mjs");
 
@@ -260,20 +260,16 @@ void test("Void starter uses the same conflict-safe installer and preserves its 
     assert.equal(existsSync(join(directory, "app/client.ts")), false);
     assert.match(readFileSync(join(directory, "vite.config.ts"), "utf8"), /voidHonoMarkdown/);
     assert.match(readFileSync(join(directory, "app/void-layout.tsx"), "utf8"), /HonoStyles/);
-    assert.equal(
-      JSON.parse(readFileSync(join(directory, "package.json"))).dependencies[
-        "void-plugin-hono-jsx"
-      ],
-      "^0.9.1",
+    const manifest = JSON.parse(readFileSync(join(directory, "package.json"), "utf8"));
+    const template = JSON.parse(
+      readFileSync(new URL("../packages/docs/void/scaffold/package.json", import.meta.url), "utf8"),
     );
     assert.equal(
-      JSON.parse(readFileSync(join(directory, "package.json"))).dependencies.void,
-      "1.2.1",
+      manifest.dependencies["void-plugin-hono-jsx"],
+      template.dependencies["void-plugin-hono-jsx"],
     );
-    assert.equal(
-      JSON.parse(readFileSync(join(directory, "package.json"))).engines.node,
-      ">=24.22.1 <25",
-    );
+    assert.equal(manifest.dependencies.void, template.dependencies.void);
+    assert.equal(manifest.engines.node, template.engines.node);
     const component = join(directory, "app/markdown/Callout.tsx");
     const custom = readFileSync(component, "utf8") + "// Local customization\n";
     writeFileSync(component, custom);
