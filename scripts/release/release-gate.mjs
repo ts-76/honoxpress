@@ -1,13 +1,16 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { checkExampleReports, checkPackageReport } from "../acceptance-bar.mjs";
 
 export const registry = "https://registry.npmjs.org/";
 export const repository = "https://github.com/ts-76/honoxpress.git";
-export const npmVersion = "11.21.1";
+export const npmVersion = JSON.parse(
+  readFileSync(new URL("./publisher-policy.json", import.meta.url), "utf8"),
+).version;
 const semver =
   /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
 export const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
