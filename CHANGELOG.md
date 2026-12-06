@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.7](https://github.com/ts-76/honoxpress/compare/v0.6.6...v0.6.7) (2026-12-06)
+
+
+### Bug Fixes
+
+* **init:** keep the starter pnpm policy identical to the root policy ([#64](https://github.com/ts-76/honoxpress/issues/64)) ([4d84ad5](https://github.com/ts-76/honoxpress/commit/4d84ad5e4166afd4aa0ff4fc1c9947f9cf81753f))
+* **release:** update audited npm publisher dependencies ([#68](https://github.com/ts-76/honoxpress/issues/68)) ([ffef452](https://github.com/ts-76/honoxpress/commit/ffef4527903b8c5e2df617848cbf3fe3a51fca4e))
+
 ## [0.6.6](https://github.com/ts-76/honoxpress/compare/v0.6.5...v0.6.6) (2026-11-03)
 
 
