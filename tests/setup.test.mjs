@@ -1,3 +1,4 @@
+import { starterPolicyGaps } from "../scripts/check-starter-policy.mjs";
 import { isBuildOnlyModule } from "../scripts/runtime-compiler-guard.mjs";
 import { spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
@@ -16,6 +17,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import "./starter-policy.test.mjs";
 
 const cli = resolve(dirname(fileURLToPath(import.meta.url)), "../packages/docs/bin/honoxpress.mjs");
 
@@ -166,6 +168,13 @@ void test("init starter dry-run includes the runnable project scaffold", () => {
     ).version;
     const generated = JSON.parse(readFileSync(join(directory, "package.json"), "utf8"));
     assert.equal(generated.dependencies.honoxpress, packageVersion);
+    assert.deepEqual(
+      starterPolicyGaps(
+        readFileSync(new URL("../pnpm-workspace.yaml", import.meta.url), "utf8"),
+        readFileSync(join(directory, "pnpm-workspace.yaml"), "utf8"),
+      ),
+      [],
+    );
     assert.ok(existsSync(join(directory, "vite.config.ts")));
     assert.ok(existsSync(join(directory, ".gitignore")));
     assert.ok(existsSync(join(directory, "public/tokens.css")));
