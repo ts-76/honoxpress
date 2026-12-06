@@ -5,6 +5,7 @@ import { mkdir, readFile, writeFile, copyFile, readdir } from "node:fs/promises"
 import { platform, arch } from "node:os";
 import path from "node:path";
 import { version as underlyingVite } from "vite-plus";
+import { acceptance } from "../../../scripts/acceptance-bar.mjs";
 
 const json = async (file) => JSON.parse(await readFile(file, "utf8"));
 const versions = {};
@@ -39,11 +40,11 @@ const cfVersion = execFileSync(cfExecutable, ["--version"], { encoding: "utf8" }
 versions.cf = cfVersion.match(/v(\d+\.\d+\.\d+(?:-[\w.]+)?)/)?.[1];
 if (!versions.cf) throw new Error("Unable to read global cf version");
 const unit = await json("dist/evidence/unit-tests.json");
-if (unit.numPassedTests !== 5 || unit.numFailedTests !== 0 || !unit.success)
+if (unit.numPassedTests !== acceptance.buildTests || unit.numFailedTests !== 0 || !unit.success)
   throw new Error("Unit verification is incomplete");
 const packageTests = await json("../../artifacts/package-tests.json");
 if (
-  packageTests.numPassedTests !== 39 ||
+  packageTests.numPassedTests !== acceptance.packageTests ||
   packageTests.numFailedTests !== 0 ||
   !packageTests.success
 )
@@ -51,7 +52,7 @@ if (
 const cfBuild = await json("dist/evidence/cf-build.json");
 if (!cfBuild.passed) throw new Error("cf verification is incomplete");
 const browser = await json("dist/evidence/browser-tests.json");
-if (browser.stats.unexpected !== 0 || browser.stats.expected !== 34)
+if (browser.stats.unexpected !== 0 || browser.stats.expected !== acceptance.browserTests)
   throw new Error("Browser verification is incomplete");
 const outputs = {};
 for (const file of [

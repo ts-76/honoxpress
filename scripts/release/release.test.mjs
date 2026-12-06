@@ -19,6 +19,7 @@ import {
   hasReleaseNotes,
 } from "./release-gate.mjs";
 import { dryRunTarball } from "./release-dry-run.mjs";
+import { acceptance } from "../acceptance-bar.mjs";
 
 const pkg = {
   name: "honoxpress",
@@ -66,7 +67,12 @@ const fixture = async (t) => {
       workspaceOrSourceLinks: false,
       packageStaleOutputRemoved: true,
     },
-    validation: { buildTests: 5, browserTests: 34, clientSSGWorker: "passed", cfBuild: "passed" },
+    validation: {
+      buildTests: acceptance.buildTests,
+      browserTests: acceptance.browserTests,
+      clientSSGWorker: "passed",
+      cfBuild: "passed",
+    },
     starter: {
       packageInstalledFromTarball: true,
       cliInitStarter: true,
@@ -87,7 +93,7 @@ const fixture = async (t) => {
   });
   await save("artifacts/package-tests.json", {
     success: true,
-    numPassedTests: 39,
+    numPassedTests: acceptance.packageTests,
     numFailedTests: 0,
   });
   return { root, tarball, commit: "fixture-commit", ref: `refs/tags/v${pkg.version}` };

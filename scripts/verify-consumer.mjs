@@ -16,6 +16,7 @@ import { metadataBlockers, approvedMetadataBlockers } from "./release/release-ga
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { acceptance } from "./acceptance-bar.mjs";
 import { verifyStarter } from "./verify-starter.mjs";
 
 const root = process.cwd();
@@ -223,12 +224,12 @@ const unit = await json(path.join(consumer, "dist/evidence/unit-tests.json"));
 const browser = await json(path.join(consumer, "dist/evidence/browser-tests.json"));
 const hmr = await json(path.join(consumer, "dist/evidence/hmr-tests.json"));
 const cf = await json(path.join(consumer, "dist/evidence/cf-build.json"));
-assert.equal(unit.numPassedTests, 5);
+assert.equal(unit.numPassedTests, acceptance.buildTests);
 assert.equal(unit.numFailedTests, 0);
 assert.equal(unit.success, true);
-assert.equal(browser.stats.expected, 34);
+assert.equal(browser.stats.expected, acceptance.browserTests);
 assert.equal(browser.stats.unexpected, 0);
-assert.equal(hmr.stats.expected, 2);
+assert.equal(hmr.stats.expected, acceptance.hmrTests);
 assert.equal(hmr.stats.unexpected, 0);
 assert.equal(cf.passed, true);
 const graphs = {};
