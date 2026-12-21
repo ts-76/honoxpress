@@ -50,6 +50,22 @@ test("static styles survive SSR/SSG, locales, narrow screens and app overrides",
         expect(css).toContain(".hx-figure{");
         expect(css).toContain(".hx-definition-list{");
         expect(css).toContain(".hx-api-reference{");
+        await expect(page.locator(".prose > table code").last()).toHaveCSS("white-space", "nowrap");
+        await expect(page.locator(".prose > table")).toHaveCSS("overflow-x", "auto");
+        await expect(page.locator(".prose > table th").last()).toHaveCSS(
+          "text-align",
+          /^(?:-webkit-)?right$/,
+        );
+        await expect(page.locator(".prose > table tbody td").first()).toHaveCSS(
+          "border-top-width",
+          "1px",
+        );
+        await expect(page.locator(".prose > blockquote > p").last()).toHaveCSS(
+          "margin-bottom",
+          "0px",
+        );
+        await expect(page.locator(".prose > ol > li > ul").last()).toHaveCSS("margin-top", "8px");
+        await expect(page.locator(".hx-type-table table").first()).toHaveCSS("display", "table");
         expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(
           false,
         );
@@ -62,10 +78,29 @@ test("static styles survive SSR/SSG, locales, narrow screens and app overrides",
             );
           }),
         ).toBe(true);
-        await page.addStyleTag({
-          content:
-            ":root,:root[data-theme]{--docs-panel-padding:28px;--docs-radius:12px}.hx-card{border-radius:15px}.hx-card-title{font-size:21px}",
+        // Earlier, unlayered application CSS must beat every default, including SSR styles.
+        await page.evaluate(() => {
+          const style = document.createElement("style");
+          style.textContent = `
+            :root { --docs-panel-padding: 28px; --docs-radius: 12px; }
+            .hx-card { border-radius: 15px; }
+            .hx-card-title { font-size: 21px; }
+            h2 { scroll-margin-top: 37px; }
+            td { border-top-width: 3px; }
+            .hx-tab { font-size: 17px; }
+            .header-inner { gap: 6px; }
+            .hx-type-table th { padding-left: 19px; }
+          `;
+          document.head.prepend(style);
         });
+        await expect(page.locator(".prose > h2").first()).toHaveCSS("scroll-margin-top", "37px");
+        await expect(page.locator(".prose > table td").first()).toHaveCSS(
+          "border-top-width",
+          "3px",
+        );
+        await expect(page.locator(".hx-tab").first()).toHaveCSS("font-size", "17px");
+        await expect(page.locator(".header-inner")).toHaveCSS("column-gap", "6px");
+        await expect(page.locator(".hx-type-table th").first()).toHaveCSS("padding-left", "19px");
         await expect(page.locator(".hx-card").first()).toHaveCSS("padding", "28px");
         await expect(page.locator(".hx-card").first()).toHaveCSS("border-radius", "15px");
         await expect(page.locator(".hx-card-title").first()).toHaveCSS("font-size", "21px");
@@ -592,4 +627,30 @@ test("theme choice persists before rendering, follows the OS, syncs tabs, and wo
   } finally {
     await restricted.close();
   }
+});
+
+test("standalone prose keeps wide tables scrollable without changing the host layout", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.setContent(`
+    <style>body { margin: 12px } article { width: 260px }</style>
+    <p>Outside</p>
+    <article class="prose">
+      <h2>Section</h2><p>Not a lead paragraph</p>
+      <table><tbody><tr><td>${"longIdentifier".repeat(12)}</td><td>End</td></tr></tbody></table>
+      <img width="900" alt="" />
+    </article>`);
+  for (const name of ["tokens", "prose"]) {
+    await page.addStyleTag({ path: `public/${name}.css` });
+  }
+  await expect(page.locator("body")).toHaveCSS("margin", "12px");
+  await expect(page.locator("body > p")).toHaveCSS("margin-bottom", "16px");
+  await expect(page.locator("article p")).toHaveCSS("font-size", "16px");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  const table = page.getByRole("table");
+  await page.keyboard.press("Tab");
+  await expect(table).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => table.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
 });

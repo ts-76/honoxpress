@@ -44,6 +44,7 @@ void test("init dry-run describes the complete setup without writing files", () 
     assert.equal(result.status, 0, result.stderr);
     assert.match(result.stdout, /app\/mdx-components\.ts/);
     assert.match(result.stdout, /public\/style\.css/);
+    assert.match(result.stdout, /public\/prose\.css/);
     assert.deepEqual(readdirSync(directory), []);
   });
 });
@@ -262,6 +263,7 @@ void test("Void starter uses the same conflict-safe installer and preserves its 
     const dry = invoke(directory, "init", "--framework", "void", "--starter", "--dry-run");
     assert.equal(dry.status, 0, dry.stderr);
     assert.match(dry.stdout, /pages\/docs\/en\/guide.md/);
+    assert.match(dry.stdout, /public\/prose\.css/);
     assert.deepEqual(readdirSync(directory), []);
     const installed = invoke(directory, "init", "--framework", "void", "--starter");
     assert.equal(installed.status, 0, installed.stderr);

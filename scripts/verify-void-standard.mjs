@@ -199,7 +199,7 @@ try {
   await writeFile(
     join(project, "public/style.css"),
     (await readFile(join(project, "public/style.css"), "utf8")) +
-      "\n.hx-callout { border-radius: 19px; }\n",
+      "\n.hx-callout { border-radius: 19px; } td { padding-left: 11px; }\n",
   );
   const { chromium } = await import(join(project, "node_modules/playwright/index.mjs"));
   browser = await chromium.launch({
@@ -265,6 +265,20 @@ try {
             page.off("request", listener);
             assert.deepEqual(scripts, []);
             await page.goto(`${origin}/docs/${locale}/examples`);
+            assert.deepEqual(
+              await page
+                .locator(".prose")
+                .evaluate((article) => [
+                  getComputedStyle(article.querySelector("blockquote")).borderInlineStartWidth,
+                  getComputedStyle(article.querySelector("ol li ul")).marginTop,
+                  getComputedStyle(article.querySelector("table:not(.hx-type-table table)"))
+                    .overflowX,
+                  getComputedStyle(article.querySelector("table:not(.hx-type-table table) td"))
+                    .paddingLeft,
+                  document.documentElement.scrollWidth <= innerWidth,
+                ]),
+              ["3px", "8px", "auto", "11px", true],
+            );
             await page.locator('[data-hono-island="mounted"]').waitFor();
             await page.locator('[data-hx-tabs-ready="true"]').waitFor();
             assert.equal(await page.locator("[data-hono-island]").count(), 1);

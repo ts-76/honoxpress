@@ -81,6 +81,7 @@ for (const file of [
   "dist/markdown.js",
   "dist/markdown.d.ts",
   "templates/docs.css",
+  "templates/prose.css",
   "templates/tokens.css",
   "templates/copy-code.tsx",
   "README.md",

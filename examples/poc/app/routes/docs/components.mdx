@@ -317,6 +317,41 @@ Pass `items` with `term` and `description`. Both accept JSX content, including i
 
 Add an import and an entry to the registry. `useMDXComponents(overrides)` merges per-render overrides after the defaults. Unknown or incorrectly cased component names fail during MDX compilation when `remarkDocsComponents` is configured.
 
+## Lists and tables
+
+1. Create a project.
+   - Install dependencies.
+   - Edit `docs.config.ts`.
+2. Start the development server.
+
+> Preview the site after changing its configuration.
+
+<table>
+  <thead>
+    <tr>
+      <th>Option</th>
+      <th>Purpose</th>
+      <th align="right">Default</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>name</code>
+      </td>
+      <td>Site name</td>
+      <td align="right">Docs</td>
+    </tr>
+    <tr>
+      <td>
+        <code>defaultLocale</code>
+      </td>
+      <td>Default language</td>
+      <td align="right">en</td>
+    </tr>
+  </tbody>
+</table>
+
 ## Acknowledgments
 
 The component delivery approach was informed by [Nimbus](https://github.com/cloudflare/nimbus) and [Fumapress](https://github.com/fuma-nama/fumapress). These Hono JSX templates were implemented independently.

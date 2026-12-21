@@ -1,0 +1,165 @@
+@layer honoxpress.prose {
+  /* Load after tokens.css. Keep the host layout and component internals independent. */
+  :where(.prose) {
+    min-inline-size: 0;
+    line-height: var(--docs-leading-body);
+    overflow-wrap: anywhere;
+  }
+  :where(.prose) h1 {
+    font-size: var(--docs-page-title-size);
+    line-height: var(--docs-leading-heading);
+    letter-spacing: var(--docs-heading-tracking);
+    margin: 0 0 var(--docs-space-md);
+    font-weight: var(--docs-weight-heading);
+  }
+  :where(.prose) h2 {
+    font-size: var(--docs-section-title-size);
+    line-height: 1.4;
+    letter-spacing: var(--docs-heading-tracking);
+    margin: var(--docs-section-gap) 0 var(--docs-space-3);
+    font-weight: var(--docs-weight-heading);
+  }
+  :where(.prose) h3 {
+    font-size: var(--docs-text-xl);
+    line-height: 1.4;
+    font-weight: var(--docs-weight-heading);
+    letter-spacing: var(--docs-heading-tracking);
+    margin: var(--docs-space-8) 0 var(--docs-space-3);
+  }
+
+  :where(.prose) :is(h4, h5, h6) {
+    font-size: var(--docs-text-md);
+    font-weight: var(--docs-weight-heading);
+    line-height: 1.4;
+    margin-block: var(--docs-space-lg) var(--docs-space-sm);
+  }
+  :where(.prose) :where(h1, h2, h3, h4, h5, h6, section[id], .hx-api-reference[id]) {
+    scroll-margin-top: calc(var(--docs-header-height) + var(--docs-space-8));
+  }
+  :where(.prose) :is(h2, h3, h4, h5, h6):where(:target) {
+    color: var(--docs-accent);
+  }
+  :where(.prose) :where(p) {
+    margin: 0 0 var(--docs-paragraph-gap);
+  }
+  :where(.prose) > :where(p:first-child, h1:first-child + p) {
+    color: var(--docs-muted);
+    font-size: var(--docs-text-lg);
+    line-height: 1.7;
+  }
+  :where(.prose) :where(p, li, blockquote, td, th) a:where(:not([class])) {
+    color: var(--docs-accent);
+    font-weight: var(--docs-weight-ui);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  :where(.prose) :where(ul, ol):where(:not(.hx-steps, .hx-file-list)) {
+    margin-block: var(--docs-paragraph-gap);
+    padding-inline-start: 1.6em;
+  }
+  :where(.prose) li:where(:not(.hx-step, .hx-file-item)) {
+    padding-inline-start: var(--docs-space-1);
+  }
+  :where(.prose) :where(li) + li:where(:not(.hx-step, .hx-file-item)),
+  :where(.prose) :where(li) > :is(ul, ol):where(:not(.hx-file-list, .hx-steps)) {
+    margin-block-start: var(--docs-space-sm);
+  }
+  :where(.prose) :where(li:not(.hx-step, .hx-file-item))::marker {
+    color: var(--docs-accent);
+    font-weight: var(--docs-weight-heading);
+  }
+  :where(.prose) :where(blockquote) {
+    margin: var(--docs-block-gap) 0;
+    border-inline-start: 3px solid var(--docs-accent);
+    padding: var(--docs-space-3) var(--docs-space-md);
+    background: var(--docs-surface);
+  }
+  :where(.prose) blockquote > :where(:first-child),
+  :where(.prose) :where(li:not(.hx-step, .hx-file-item)) > p:where(:first-child) {
+    margin-block-start: 0;
+  }
+  :where(.prose) :where(blockquote, li:not(.hx-step, .hx-file-item)) > :where(:last-child) {
+    margin-block-end: 0;
+  }
+  :where(.prose) hr {
+    margin: var(--docs-section-gap) 0;
+    border: 0;
+    border-block-start: 1px solid var(--docs-line);
+  }
+  :where(.prose) img:where(:not(.hx-figure img)) {
+    max-inline-size: 100%;
+    height: auto;
+  }
+  :where(.prose) :where(:not(pre)) > code {
+    font: 0.875em var(--docs-code-font);
+    background: var(--docs-surface);
+    border: 1px solid var(--docs-line);
+    border-radius: var(--docs-control-radius);
+    padding: var(--docs-inline-code-padding);
+    overflow-wrap: anywhere;
+  }
+
+  /* Bare Markdown tables scroll independently. A focusable wrapper also
+     supports engines that do not put scroll containers in the tab order. */
+  :where(.prose) table:where(:not(.hx-type-table table, .hx-markdown-table table)),
+  :where(.prose) :where(.hx-markdown-table) {
+    display: block;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    box-sizing: border-box;
+    overflow-x: auto;
+    margin-block: var(--docs-block-gap);
+    border: 1px solid var(--docs-line);
+    border-radius: var(--docs-radius);
+  }
+  :where(.prose) table:where(:not(.hx-type-table table)) {
+    border-collapse: collapse;
+    font-size: var(--docs-ui-size);
+    line-height: var(--docs-leading-ui);
+    overflow-wrap: normal;
+    color: var(--docs-text);
+    background: var(--docs-panel);
+  }
+  :where(.prose) :is(td, th):where(:not(.hx-type-table *)) {
+    padding: var(--docs-space-sm) var(--docs-space-3);
+    vertical-align: top;
+  }
+  /* Keep identifiers intact. The table itself handles overflow. */
+  :where(.prose) :where(td, th) code:where(:not(.hx-type-table *, pre *)) {
+    white-space: nowrap;
+  }
+  @media (max-width: 360px) {
+    :where(.prose) :is(td, th):where(:not(.hx-type-table *)) {
+      padding-inline: var(--docs-space-sm);
+    }
+  }
+  :where(.prose) th:where(:not([align], .hx-type-table *)) {
+    text-align: start;
+  }
+  :where(.prose) th:where(:not(.hx-type-table *)) {
+    font-weight: var(--docs-weight-heading);
+    background: var(--docs-surface);
+  }
+  :where(.prose)
+    :where(thead + tbody, tbody + tbody)
+    > :where(tr:first-child)
+    > :is(td, th):where(:not(.hx-type-table *)),
+  :where(.prose) :where(tr + tr) > :is(td, th):where(:not(.hx-type-table *)) {
+    border-block-start: 1px solid var(--docs-line);
+  }
+  :where(.prose) :where(td, th) > :where(:last-child):where(:not(.hx-type-table *)) {
+    margin-block-end: 0;
+  }
+  :where(.prose) pre {
+    box-sizing: border-box;
+    max-width: 100%;
+    overflow-x: auto;
+    padding: var(--docs-code-padding-block) var(--docs-panel-padding);
+    font: var(--docs-code-size) / var(--docs-leading-code) var(--docs-code-font);
+    tab-size: 2;
+    margin: var(--docs-block-gap) 0;
+    border: 1px solid var(--docs-line);
+    border-radius: var(--docs-radius);
+    background: var(--docs-surface);
+  }
+}

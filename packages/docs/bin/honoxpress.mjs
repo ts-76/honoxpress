@@ -366,6 +366,7 @@ function install({ command, target, cwd, dryRun, starter, framework: selectedFra
     addSource(join(templateRoot, "tokens.css"), "public/tokens.css");
   }
   if (added.includes("layout")) {
+    addSource(join(templateRoot, "prose.css"), "public/prose.css");
     addSource(join(templateRoot, "docs.css"), "public/style.css");
   }
   if (isVoid) {

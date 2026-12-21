@@ -214,6 +214,41 @@ Props: `src` and `title` are required, with optional `linkLabel`. Demo routes re
 
 Add an import and an entry to the registry. `useMDXComponents(overrides)` merges per-render overrides after the defaults. Unknown or incorrectly cased component names fail during MDX compilation when `remarkDocsComponents` is configured.
 
+## 本文と表
+
+1. プロジェクトを作成します。
+   - 依存関係をインストールします。
+   - `docs.config.ts` を編集します。
+2. 開発サーバーを起動します。
+
+> 設定を変更したら、プレビューで表示を確認してください。
+
+<table>
+  <thead>
+    <tr>
+      <th>設定</th>
+      <th>用途</th>
+      <th align="right">既定値</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>
+        <code>name</code>
+      </td>
+      <td>サイト名</td>
+      <td align="right">Docs</td>
+    </tr>
+    <tr>
+      <td>
+        <code>defaultLocale</code>
+      </td>
+      <td>既定の言語</td>
+      <td align="right">en</td>
+    </tr>
+  </tbody>
+</table>
+
 ## Acknowledgments
 
 The component delivery approach was informed by [Nimbus](https://github.com/cloudflare/nimbus) and [Fumapress](https://github.com/fuma-nama/fumapress). These Hono JSX templates were implemented independently.
