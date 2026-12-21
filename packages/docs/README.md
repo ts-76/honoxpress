@@ -159,7 +159,7 @@ Use `honoxpress list` to list component groups and `honoxpress add GROUP --cwd /
 
 In MDX, register components once and use tags such as `<Callout>`, `<Cards>`, `<Tabs>`, `<CodeBlock>`, `<FileTree>`, `<TypeTable>`, `<CodeGroup>`, `<Figure>`, `<DefinitionList>`, `<APIReference>`, and `<ThemeSwitch>` without per-page imports.
 
-Installed JSX, island, and CSS files belong to the application and can be edited directly. For existing installations, compare the shipped templates and merge fixes without overwriting customizations. Keep interactive islands under `app/islands` so HonoX discovers and hydrates them. The default public `style.css` imports `components.css`, which imports `tokens.css`. The layout includes a persistent Light / Dark / System selector, and DemoFrame supports aspect ratios, fixed heights, separate embed/open URLs, and fullscreen permission. The shared tokens define reading typography, cool neutral surfaces based on #F9FAFB, and semantic spacing roles; retain both imports to use the standard styles. Nimbus and Fumapress informed the independently implemented layout hierarchy and component patterns; no upstream source or assets were copied. Preserve the MIT notice when distributing copied templates.
+Installed JSX, island, and CSS files belong to the application and can be edited directly. For existing installations, compare the shipped templates and merge fixes without overwriting customizations. Keep interactive islands under `app/islands` so HonoX discovers and hydrates them. The default public `style.css` imports `components.css` (including `tokens.css`) and `prose.css`. The layout includes a persistent Light / Dark / System selector, and DemoFrame supports aspect ratios, fixed heights, separate embed/open URLs, and fullscreen permission. The shared tokens define reading typography, cool neutral surfaces based on #F9FAFB, and semantic spacing roles; retain both imports to use the standard styles. Nimbus and Fumapress informed the independently implemented layout hierarchy and component patterns; no upstream source or assets were copied. Preserve the MIT notice when distributing copied templates.
 
 Static components carry their defaults in their TSX sources through `hono/css`.
 The copied `DocsLayout` includes `<Style nonce={nonce} />` before the stylesheet;
@@ -167,6 +167,44 @@ add the same element once to a custom layout. Stable classes and shared tokens
 remain available for customization. Public stylesheets still provide shell,
 Markdown, and interactive styles. Updating application-owned templates requires
 a manual merge; see the [static-style migration guide](#components-and-starter).
+
+### Override the defaults
+
+All default styles, including the CSS emitted by Hono JSX, use the `honoxpress` cascade layer. Normal, unlayered application rules win even when loaded first. Set tokens for shared changes or use a stable selector for one component.
+
+```css
+:root {
+  --docs-radius: 0.75rem;
+  --docs-panel-padding: 1.25rem;
+}
+.prose h2 {
+  scroll-margin-top: 5rem;
+}
+.prose td {
+  padding-inline: 1rem;
+}
+.hx-card-title {
+  font-size: 1.25rem;
+}
+```
+
+If your app also uses layers, declare `@layer reset, honoxpress, app;` before the first stylesheet or Hono style element, then put overrides in `@layer app`. Unlayered resets also take precedence over library styles. When migrating, merge the CSS and copied TSX styles together. Older unlayered defaults will otherwise win over new layered rules.
+
+The internal order is `tokens`, `base`, `prose`, `layout`, then `components`. This lets a component refine generic article and layout styles. Keep prose selectors at or below specificity 0-0-1 and component selectors at or below 0-1-0. Use `:where()` for context and state, use tokens for shared values, and avoid `!important`. Preserve the layer order in standalone TSX styles because they can render before the CSS imports.
+
+### Style an existing article
+
+To keep your own header, navigation and page layout, copy `tokens.css` and `prose.css` from `honoxpress/templates/` to your public directory. Load them in that order and apply `class="prose"` to the article. The tokens set root custom properties and the color scheme. If your site already loads `components.css`, it includes the tokens.
+
+```html
+<link rel="stylesheet" href="/tokens.css" />
+<link rel="stylesheet" href="/prose.css" />
+<article class="prose">…</article>
+```
+
+For an existing starter, keep your edited files. Add `@import "./prose.css";` after the components import at the top of `style.css`. Compare the old `:where(.prose)` rules with the new sheet and remove duplicate defaults, keeping intentional overrides last. For example, replace custom list margins with `.prose { --docs-paragraph-gap: 1.25rem; }`. Check the English and Japanese components pages in the example app.
+
+The styles apply to rendered HTML. For pipe tables, use a Markdown parser with table support or write a native table in MDX. For a named, keyboard-focusable scroll region across browsers, wrap a wide table in `<div class="hx-markdown-table" role="region" aria-label="Options" tabindex="0">`. Keep native table headings and alignment. TypeTable retains its own layout.
 
 ## Scope and compatibility
 

@@ -36,3 +36,15 @@ Edit components in **TSX**.
 <Properties />
 
 <CodeSamples />
+
+1. Create a project.
+   - Install dependencies.
+   - Edit `docs.config.ts`.
+2. Start the development server.
+
+> Preview the site after changing its configuration.
+
+| Option          | Purpose          |
+| --------------- | ---------------- |
+| `name`          | Site name        |
+| `defaultLocale` | Default language |

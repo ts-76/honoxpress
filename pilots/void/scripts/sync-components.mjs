@@ -21,7 +21,7 @@ if (!expectedVersion || manifest.version !== expectedVersion)
   throw new Error("Review the pilot against the new honoxpress version before syncing.");
 for (const mode of ["baseline", "adapted", "shared"])
   await mkdir(`.generated/${mode}`, { recursive: true });
-for (const name of [...names, "docs.css", "components.css", "tokens.css"]) {
+for (const name of [...names, "docs.css", ...(candidate ? ["prose.css"] : []), "components.css", "tokens.css"]) {
   const source = await readFile(`node_modules/honoxpress/templates/${name}`, "utf8");
   hashes[name] = createHash("sha256").update(source).digest("hex");
   if (name.endsWith(".css")) {

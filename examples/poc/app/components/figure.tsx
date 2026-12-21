@@ -3,35 +3,39 @@ import type { Child } from "hono/jsx";
 import { css } from "hono/css";
 import { componentClass as html } from "honoxpress";
 
-// Stable selectors keep application overrides at their existing specificity.
 const figureStyles = css`
   :-hono-global {
-    .hx-figure {
-      margin: var(--docs-block-gap) 0;
-    }
-    .hx-figure-media {
-      overflow: hidden;
-      border: 1px solid var(--docs-line);
-      border-radius: var(--docs-radius);
-      background: var(--docs-panel);
-    }
-    .hx-figure-media img {
-      display: block;
-      width: 100%;
-      height: auto;
-      margin: 0;
-    }
-    .hx-figure-caption {
-      margin-block-start: var(--docs-space-2);
-      font-size: var(--docs-ui-size);
-      line-height: var(--docs-leading-ui);
-      color: var(--docs-muted);
-    }
-    .hx-figure-caption > :first-child {
-      margin-block-start: 0;
-    }
-    .hx-figure-caption > :last-child {
-      margin-block-end: 0;
+    @layer honoxpress {
+      @layer tokens, base, prose, layout, components;
+      @layer components {
+        .hx-figure {
+          margin: var(--docs-block-gap) 0;
+        }
+        .hx-figure-media {
+          overflow: hidden;
+          border: 1px solid var(--docs-line);
+          border-radius: var(--docs-radius);
+          background: var(--docs-panel);
+        }
+        .hx-figure-media :where(img) {
+          display: block;
+          width: 100%;
+          height: auto;
+          margin: 0;
+        }
+        .hx-figure-caption {
+          margin-block-start: var(--docs-space-2);
+          font-size: var(--docs-ui-size);
+          line-height: var(--docs-leading-ui);
+          color: var(--docs-muted);
+        }
+        .hx-figure-caption > :where(:first-child) {
+          margin-block-start: 0;
+        }
+        .hx-figure-caption > :where(:last-child) {
+          margin-block-end: 0;
+        }
+      }
     }
   }
 `;

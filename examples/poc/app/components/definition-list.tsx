@@ -3,37 +3,41 @@ import type { Child } from "hono/jsx";
 import { css } from "hono/css";
 import { componentClass as html } from "honoxpress";
 
-// Stable selectors keep application overrides at their existing specificity.
 const definitionListStyles = css`
   :-hono-global {
-    .hx-definition-list {
-      margin: var(--docs-block-gap) 0;
-    }
-    .hx-definition-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-      gap: var(--docs-space-4);
-      padding: var(--docs-space-3) 0;
-      border-bottom: 1px solid var(--docs-line);
-      overflow-wrap: anywhere;
-    }
-    .hx-definition-row dt {
-      font-weight: var(--docs-weight-heading);
-    }
-    .hx-definition-row dd {
-      margin: 0;
-      min-width: 0;
-    }
-    .hx-definition-row dd > :first-child {
-      margin-top: 0;
-    }
-    .hx-definition-row dd > :last-child {
-      margin-bottom: 0;
-    }
-    @media (max-width: 480px) {
-      .hx-definition-row {
-        grid-template-columns: 1fr;
-        gap: var(--docs-space-1);
+    @layer honoxpress {
+      @layer tokens, base, prose, layout, components;
+      @layer components {
+        .hx-definition-list {
+          margin: var(--docs-block-gap) 0;
+        }
+        .hx-definition-row {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+          gap: var(--docs-space-4);
+          padding: var(--docs-space-3) 0;
+          border-bottom: 1px solid var(--docs-line);
+          overflow-wrap: anywhere;
+        }
+        .hx-definition-row :where(dt) {
+          font-weight: var(--docs-weight-heading);
+        }
+        .hx-definition-row :where(dd) {
+          margin: 0;
+          min-width: 0;
+        }
+        .hx-definition-row :where(dd) > :where(:first-child) {
+          margin-top: 0;
+        }
+        .hx-definition-row :where(dd) > :where(:last-child) {
+          margin-bottom: 0;
+        }
+        @media (max-width: 480px) {
+          .hx-definition-row {
+            grid-template-columns: 1fr;
+            gap: var(--docs-space-1);
+          }
+        }
       }
     }
   }

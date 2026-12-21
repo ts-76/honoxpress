@@ -6,7 +6,7 @@ import { join } from "node:path";
 export const expectedTests = Object.freeze({
   packageTests: 39,
   buildTests: 5,
-  browserTests: 34,
+  browserTests: 36,
   hmrTests: 2,
 });
 
