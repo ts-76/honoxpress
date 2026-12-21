@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/ts-76/honoxpress/compare/v0.6.7...v0.7.0) (2026-12-21)
+
+
+### Features
+
+* add standalone prose styles and customizable cascade layers ([#94](https://github.com/ts-76/honoxpress/issues/94)) ([8e5c7de](https://github.com/ts-76/honoxpress/commit/8e5c7de5f73bd2b904d424a44ea79a989a7f8709))
+
 ## [0.6.7](https://github.com/ts-76/honoxpress/compare/v0.6.6...v0.6.7) (2026-12-06)
 
 
