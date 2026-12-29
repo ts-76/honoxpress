@@ -31,7 +31,9 @@
     "release:dry-run": "node scripts/release/release-dry-run.mjs",
     "test:setup": "node --test tests/setup.test.mjs",
     "check:theme": "node scripts/check-theme.mjs",
-    "test:void": "node scripts/verify-void-standard.mjs"
+    "test:void": "node scripts/verify-void-standard.mjs",
+    "verify:release": "vp exec pnpm --filter honoxpress build && vp run verify",
+    "release:verify": "node .github/release-registry.mjs verify"
   },
   "dependencies": {
     "honoxpress": "workspace:*"
