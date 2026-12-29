@@ -33,7 +33,7 @@ await test("bot PR CI receives the actual API head SHA and GitHub release prepar
   assert.equal(writes.length, 2);
   assert.ok(writes[0].includes(`expected-sha=${pr.head.sha}`));
   assert.equal(writes[0][2], "verify.yml");
-  assert.equal(writes[1][2], "npm-production.yml");
+  assert.equal(writes[1][2], "npm-stage.yml");
   assert.equal(writes[1].at(-1), "v0.1.1");
 });
 await test("forks, ordinary branches, merged PRs and mismatched API identities cause zero dispatches", () => {
