@@ -70,19 +70,19 @@ This example supplies metadata directly. In a HonoX application, the build plugi
 ```sh
 git clone https://github.com/ts-76/honoxpress.git
 cd honoxpress
-pnpm install --frozen-lockfile
-pnpm build:package
-pnpm dev
+vp install --frozen-lockfile
+vp exec pnpm --filter honoxpress build
+vp run dev
 ```
 
 Open [http://127.0.0.1:5173/docs/getting-started](http://127.0.0.1:5173/docs/getting-started) for English or `/ja/docs/getting-started` for Japanese. The example development server uses port 5173.
 
 ```sh
-pnpm build
-pnpm preview
+vp run build
+vp run preview
 ```
 
-The build runs **client → docs SSG → Worker**. Local production preview uses Cloudflare tooling; install it with `npm install --global cf@1.0.0-beta.6` before running `pnpm preview`. See the [compatibility guide](packages/docs/README.md#scope-and-compatibility) for dependency versions and environment requirements.
+The build runs **client → docs SSG → Worker**. Local production preview uses Cloudflare tooling; install it with `npm install --global cf@1.0.0-beta.6` before running `vp run preview`. See the [compatibility guide](packages/docs/README.md#scope-and-compatibility) for dependency versions and environment requirements.
 
 ## Add MDX pages
 

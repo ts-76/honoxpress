@@ -24,9 +24,10 @@ minimumReleaseAgeExclude:
   - "@shikijs/types@4.6.0"
   - shiki@4.6.0
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@1.4.0
-  vite-plus: 1.4.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+  vite-plus: 1.9.0
 overrides:
+  "ws@8": "^8.23.4"
   hono: 4.13.16
   # PostCSS permits this patched release; prevent the vulnerable locked copy.
   "source-map-js@<1.2.2": 1.2.2
