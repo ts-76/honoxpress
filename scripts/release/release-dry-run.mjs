@@ -53,7 +53,6 @@ export async function dryRunTarball(tarball, integrity, npmCli) {
     assert.equal(version.code, 0, version.stderr);
     assert.equal(version.stdout.trim(), npmVersion, "Use the reviewed job-local npm CLI");
     const result = await run([
-      "stage",
       "publish",
       path.resolve(tarball),
       "--dry-run",
@@ -88,7 +87,7 @@ export async function dryRunTarball(tarball, integrity, npmCli) {
       registry: "loopback tripwire only",
       requests,
       writeRequests: 0,
-      stage: "not executed",
+      publication: "not executed",
       inheritedCredentialsOrOIDC: false,
     };
   } finally {

@@ -26,7 +26,7 @@ export function verificationDispatch(pullRequest) {
 
 export function preparationDispatch(tag) {
   assert.match(tag, /^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/);
-  return ["workflow", "run", "npm-stage.yml", "--repo", repository, "--ref", tag];
+  return ["workflow", "run", "npm-production.yml", "--repo", repository, "--ref", tag];
 }
 
 export function dispatchReleaseWorkflows({ pullRequests = [], tag = "", gh }) {

@@ -12,10 +12,10 @@ import {
   approvedMetadataBlockers,
   registryPreflight,
   requireEnvironmentReview,
-  stageArguments,
+  publishArguments,
   sha256,
   repository,
-  stageReceipt,
+  publishReceipt,
   hasReleaseNotes,
 } from "./release-gate.mjs";
 import { dryRunTarball } from "./release-dry-run.mjs";
@@ -29,7 +29,7 @@ const pkg = {
   repository: { type: "git", url: repository },
 };
 const policy = {
-  stageEnabled: true,
+  publishEnabled: true,
   npmOwner: "test-owner",
   version: pkg.version,
   license: pkg.license,
@@ -123,7 +123,7 @@ await test("current private metadata cannot be made publishable by a CI switch",
     ).includes("package-private"),
   );
   assert.ok(
-    metadataBlockers(pkg, { ...policy, stageEnabled: false }, texts).includes("staging-disabled"),
+    metadataBlockers(pkg, { ...policy, publishEnabled: false }, texts).includes("publish-disabled"),
   );
 });
 await test("license, owner, provenance and release notes require explicit decisions", () => {
@@ -161,8 +161,8 @@ await test("only matching release tag and byte-identical consumer artifact becom
   assert.equal(plan.status, "ready");
   const blocked = await createPlan({ ...input, ref: "refs/tags/v7.8.8" });
   assert.ok(blocked.blockers.includes("version-tag"));
-  assert.throws(() => stageArguments(blocked, input.tarball), /Release blocked/);
-  assert.equal(stageArguments(plan, input.tarball)[2], input.tarball);
+  assert.throws(() => publishArguments(blocked, input.tarball), /Release blocked/);
+  assert.equal(publishArguments(plan, input.tarball)[1], input.tarball);
 });
 await test("modified bytes, stale commit and unsuccessful quality evidence fail closed", async (t) => {
   const input = await fixture(t);
@@ -194,7 +194,7 @@ await test("release evidence must agree with the external consumer HMR report", 
     /Consumer evidence disagrees with the hmrTests report/,
   );
 });
-await test("published duplicate, new-package bootstrap and registry outage stop OIDC stage", async () => {
+await test("published duplicate, new-package bootstrap and registry outage stop OIDC publish", async () => {
   const response = (status, value = {}) => ({ status, json: async () => value });
   await assert.rejects(
     registryPreflight(pkg, async () => response(200)),
@@ -219,20 +219,20 @@ await test("published duplicate, new-package bootstrap and registry outage stop 
   assert.ok(urls.every((url) => url.startsWith("https://registry.npmjs.org/")));
 });
 const ownerEnvironment = {
-  name: "npm-stage",
+  name: "npm-production",
   can_admins_bypass: false,
   deployment_branch_policy: { custom_branch_policies: true, protected_branches: false },
   protection_rules: [
     {
       type: "required_reviewers",
-      prevent_self_review: false,
+      prevent_self_review: true,
       reviewers: [{ type: "User", reviewer: { login: "ts-76", id: 108617014 } }],
     },
   ],
 };
 const ownerTagPolicies = { branch_policies: [{ name: "v*", type: "tag" }] };
 
-await test("solo staging requires the named owner approval and forbids bypass", () => {
+await test("production publishing requires the named owner approval and forbids bypass", () => {
   requireEnvironmentReview(ownerEnvironment, ownerTagPolicies);
   for (const environment of [
     { ...ownerEnvironment, name: "other-environment" },
@@ -240,7 +240,7 @@ await test("solo staging requires the named owner approval and forbids bypass", 
     { ...ownerEnvironment, can_admins_bypass: undefined },
     { ...ownerEnvironment, protection_rules: [] },
     ...[
-      { ...ownerEnvironment.protection_rules[0], prevent_self_review: true },
+      { ...ownerEnvironment.protection_rules[0], prevent_self_review: false },
       { ...ownerEnvironment.protection_rules[0], prevent_self_review: undefined },
       { ...ownerEnvironment.protection_rules[0], reviewers: [] },
       {
@@ -266,7 +266,7 @@ await test("solo staging requires the named owner approval and forbids bypass", 
   ])
     assert.throws(() => requireEnvironmentReview(environment, ownerTagPolicies));
 });
-await test("solo staging fails closed for missing, branch or broader deployment rules", () => {
+await test("production publishing fails closed for missing, branch or broader deployment rules", () => {
   for (const policies of [
     undefined,
     {},
@@ -289,7 +289,7 @@ await test("solo staging fails closed for missing, branch or broader deployment 
       /only v\* tags/,
     );
 });
-await test("pinned npm stage dry-run uses exact tarball and makes no registry writes", async (t) => {
+await test("pinned npm publish dry-run uses exact tarball and makes no registry writes", async (t) => {
   const input = await fixture(t);
   const integrity = `sha512-${createHash("sha512")
     .update(await readFile(input.tarball))
@@ -303,43 +303,42 @@ await test("pinned npm stage dry-run uses exact tarball and makes no registry wr
   assert.equal(result.inheritedCredentialsOrOIDC, false);
 });
 
-await test("stage receipt must identify the approved package and exact verified bytes", () => {
+await test("publication receipt must identify the approved package and exact verified bytes", () => {
   const plan = {
     package: { name: "honoxpress", version: "0.6.4" },
     tarball: { integrity: "sha512-test" },
   };
   assert.equal(
-    stageReceipt(
+    publishReceipt(
       JSON.stringify({
-        honoxpress: { ...plan.package, integrity: "sha512-test", stageId: "test-stage-id" },
+        honoxpress: { ...plan.package, integrity: "sha512-test" },
       }),
       plan,
-    ).stageId,
-    "test-stage-id",
+    ).integrity,
+    "sha512-test",
   );
   assert.throws(() =>
-    stageReceipt(
+    publishReceipt(
       JSON.stringify({
-        honoxpress: { ...plan.package, integrity: "sha512-other", stageId: "test-stage-id" },
+        honoxpress: { ...plan.package, integrity: "sha512-other" },
       }),
       plan,
     ),
   );
   assert.throws(() =>
-    stageReceipt(
-      JSON.stringify({ honoxpress: { ...plan.package, integrity: "sha512-test" } }),
+    publishReceipt(
+      JSON.stringify({
+        honoxpress: { ...plan.package, integrity: "sha512-test", stageId: "unexpected" },
+      }),
       plan,
     ),
   );
   assert.throws(() =>
-    stageReceipt(
-      JSON.stringify({ unrelated: { integrity: "sha512-test", stageId: "test-stage-id" } }),
-      plan,
-    ),
+    publishReceipt(JSON.stringify({ unrelated: { integrity: "sha512-test" } }), plan),
   );
 });
 
-await test("owner-approved public MIT policy enables staging with explicit provenance", async () => {
+await test("owner-approved public MIT policy enables publishing with explicit provenance", async () => {
   const approvedPackage = JSON.parse(await readFile("packages/docs/package.json", "utf8"));
   const approvedPolicy = JSON.parse(await readFile("release-policy.json", "utf8"));
   const licenseText = await readFile("packages/docs/LICENSE", "utf8");
@@ -349,7 +348,7 @@ await test("owner-approved public MIT policy enables staging with explicit prove
   assert.equal(approvedPackage.license, "MIT");
   assert.equal(approvedPolicy.npmOwner, "ts-76");
   assert.equal(approvedPackage.private, false);
-  assert.equal(approvedPolicy.stageEnabled, true);
+  assert.equal(approvedPolicy.publishEnabled, true);
   assert.equal(approvedPolicy.provenance, true);
   assert.equal(licenseText, await readFile("LICENSE", "utf8"));
   assert.deepEqual(
@@ -359,7 +358,7 @@ await test("owner-approved public MIT policy enables staging with explicit prove
   const blockers = metadataBlockers(approvedPackage, approvedPolicy, { licenseText, changelog });
   assert.deepEqual(blockers, []);
   assert.ok(
-    stageArguments(
+    publishArguments(
       { ...approvedPolicy, status: "ready", blockers },
       `honoxpress-${approvedPackage.version}.tgz`,
     ).includes("--provenance=true"),

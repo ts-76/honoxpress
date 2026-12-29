@@ -1,5 +1,5 @@
 {
-  "stageEnabled": true,
+  "publishEnabled": true,
   "npmOwner": "ts-76",
   "version": "0.7.0",
   "license": "MIT",
