@@ -1,10 +1,10 @@
 {
-  "capturedAt": "2026-11-01T11:02:29.697Z",
-  "commit": "5402080bac64559363b3a6379e3b4e54ca0453cc",
-  "node": "v24.22.1",
+  "capturedAt": "2026-12-29T05:11:09.880Z",
+  "commit": "0a422ebf8db67e61a048e8690727caec21ac2d74",
+  "node": "v24.12.0",
   "package": {
     "name": "honoxpress",
-    "version": "0.6.5",
+    "version": "0.7.0",
     "private": false,
     "license": "MIT",
     "exports": {
@@ -36,8 +36,8 @@
     }
   },
   "tarball": {
-    "filename": "honoxpress-0.6.5.tgz",
-    "sha256": "6ed7cd2c6f68620d2ba2ab77d9ab2dc3b8269d1375fbf8fed5ef26d04dd5c21a",
+    "filename": "honoxpress-0.7.0.tgz",
+    "sha256": "a8bfa0b2074e12d7cb5852e9900cad2707a2cb018ccca40d805d041d9770b2d6",
     "files": [
       "package/LICENSE",
       "package/README.md",
@@ -106,6 +106,7 @@
       "package/templates/docs.css",
       "package/templates/figure.tsx",
       "package/templates/file-tree.tsx",
+      "package/templates/prose.css",
       "package/templates/site-config.ts",
       "package/templates/tabs.tsx",
       "package/templates/theme-switch.tsx",
@@ -113,7 +114,6 @@
       "package/templates/type-table.tsx",
       "package/void/integration/app/docs-catalog.ts",
       "package/void/integration/app/void-layout.tsx",
-      "package/void/integration/docs/void.md",
       "package/void/scaffold/app/markdown/CodeSamples.tsx",
       "package/void/scaffold/app/markdown/Properties.tsx",
       "package/void/scaffold/gitignore",
@@ -148,7 +148,7 @@
     "staticChecks": "passed; deny-warnings",
     "clientSSGWorker": "passed",
     "buildTests": 5,
-    "browserTests": 34,
+    "browserTests": 36,
     "hmrTests": 2,
     "cfBuild": "passed",
     "cfDryRun": "passed; no deployment"
@@ -180,8 +180,8 @@
     "siteConfiguration": true,
     "temporaryFixtureRemoved": true,
     "packageName": "your-documentation",
-    "packageVersion": "0.6.5",
-    "starterLockfileSha256": "2fe45fb3037729aabef83e4eb0b9679094977cd3e18cc376628efea5c23c0e62",
+    "packageVersion": "0.7.0",
+    "starterLockfileSha256": "8cb8cc4e4bacdd4b41e6eb9b74bfecfe8b2e53b6cce12b66641eca69f3b9a823",
     "buildOutputPages": [
       "dist/public/docs/welcome.html",
       "dist/public/en/docs/welcome.html",
@@ -190,7 +190,7 @@
   },
   "dependencyVersions": {
     "hono": "4.13.16",
-    "honox": "0.1.61",
+    "honox": "0.1.62",
     "@cloudflare/config": "0.29.0",
     "@hono/vite-build": "1.11.1",
     "@hono/vite-ssg": "0.3.3",
@@ -202,12 +202,12 @@
     "remark-mdx-frontmatter": "6.0.0",
     "remark-parse": "11.0.0",
     "remark-rehype": "11.1.2",
-    "typescript": "5.9.3",
+    "typescript": "7.0.2",
     "unified": "11.0.5",
-    "vite-plus": "1.4.0",
-    "wrangler": "4.156.0"
+    "vite-plus": "1.9.0",
+    "wrangler": "4.156.2"
   },
-  "consumerLockfileSha256": "be68dcae2b3be7f5fac7dadf68d13071c3fee6ad8b9d44bbb497a6158e307b11",
+  "consumerLockfileSha256": "761e08b834fc21e1abaff6e5ff18db9fa1c552706ec28581a2a33e61aae3fddb",
   "npmPublish": "not executed",
   "cloudflareDeployment": "not executed"
 }
