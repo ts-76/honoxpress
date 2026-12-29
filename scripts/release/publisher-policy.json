@@ -5,9 +5,9 @@
   "node": "24.22.1",
   "target": "linux-x64",
   "sourceCommit": "8834421d14085fdf6e871e6f3a20f6ae1b3de599",
-  "lockSha256": "d72fad8abf645318a4daf1b3eb5d9682642fc8545a5ca199da668ab55b54ce5d",
-  "inventorySha256": "a7615bd8b02b90d2a7e4c9d2c3fe7eac0eaedbf1a4f221b9203fe01f8a87f254",
-  "filesSha256": "7e84025a5d32acdbc6148f8f2bbd34f9021f417fb998f31751fec594e87585b4",
+  "lockSha256": "5ed5d7d693f08cd47c53f9919174fdadd29a9321b4e4d7a95e5b3b15e296a794",
+  "inventorySha256": "20b818a7ad6f2412e381931a67d9a725b62814c8ed598ea7a105e7c263ec5891",
+  "filesSha256": "d5ef556ad1050248a6b639c5749b5d907a12a077be51bcbd7b2b148498f47ff9",
   "distribution": {
     "name": "npm",
     "url": "https://registry.npmjs.org/npm/-/npm-11.21.1.tgz",

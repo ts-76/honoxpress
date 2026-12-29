@@ -20,7 +20,7 @@ const docs: DocsCatalog = createDocsCatalog({
   defaultLocale: "en",
   entries: [{ route: "docs/start.mdx", title: "Start" }],
 });
-const plugin: Plugin = docsMetadataPlugin({
+export const plugin: Plugin = docsMetadataPlugin({
   locales: ["en", "ja"],
   defaultLocale: "en",
   worker: false,
@@ -33,7 +33,6 @@ remarkDocsHeadings();
 remarkDocsComponents({ names: ["Callout", "Custom"] });
 // @ts-expect-error registered component names must be strings
 remarkDocsComponents({ names: [123] });
-void plugin;
 // @ts-expect-error title is required by the package's emitted types
 createDocsCatalog({ locales: ["en"], defaultLocale: "en", entries: [{ route: "docs/a.mdx" }] });
 // @ts-expect-error Worker target choice must be explicit

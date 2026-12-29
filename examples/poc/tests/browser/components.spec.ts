@@ -91,7 +91,7 @@ test("static styles survive SSR/SSG, locales, narrow screens and app overrides",
             .header-inner { gap: 6px; }
             .hx-type-table th { padding-left: 19px; }
           `;
-          document.head.prepend(style);
+          document.head.insertBefore(style, document.head.firstChild);
         });
         await expect(page.locator(".prose > h2").first()).toHaveCSS("scroll-margin-top", "37px");
         await expect(page.locator(".prose > table td").first()).toHaveCSS(

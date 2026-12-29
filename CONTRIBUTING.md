@@ -7,10 +7,11 @@ Use your existing Node environment manager to select a tested runtime. The refer
 ## Development setup
 
 ```sh
-pnpm install --frozen-lockfile
+vp install --frozen-lockfile
+vp exec pnpm --filter honoxpress build
 pnpm --filter honoxpress-example exec playwright install chromium
-pnpm verify
-pnpm evidence
+vp run verify
+vp run evidence
 ```
 
 Work in a branch and open a Draft PR with the problem, changed behavior, and verification results. PRs require review and maintainer approval before integration. Run the full pipeline after changes affecting routing, exports, islands, assets, or dependencies. The pipeline uses ports 5173/8787 and packed-consumer ports 5177/8789, and owns their server lifecycle. Do not run a manual server on those ports during acceptance.
@@ -21,7 +22,7 @@ For documentation-only changes, check formatting, links, and any edited examples
 
 Keep the runtime entry independent of Node, MDX and build tooling. Build helpers belong under `./build`. Consumers own standard HonoX routes, renderer, islands and CSS: do not introduce mounting APIs, a hidden router or a React requirement. Treat local MDX as trusted executable code; support for untrusted content needs a separate design.
 
-Tests protect module graphs (including a positive eager-import control), pre-execution SSG filtering, stale output cleaning, manifest/assets, typed APIs, real browser behavior and tarball installation without workspace/source links. Extend tests when behavior changes; do not weaken assertions to accept a leak. `pnpm check` and `pnpm lint` include type-aware lint; `.gitignore` must accompany standalone consumer projects to exclude dependencies and generated output. `tsc` is an independent check of emitted types.
+Tests protect module graphs (including a positive eager-import control), pre-execution SSG filtering, stale output cleaning, manifest/assets, typed APIs, real browser behavior and tarball installation without workspace/source links. Extend tests when behavior changes; do not weaken assertions to accept a leak. `vp run check` and `pnpm lint` include type-aware lint; `.gitignore` must accompany standalone consumer projects to exclude dependencies and generated output. `tsc` is an independent check of emitted types.
 
 Copyable template changes must be synchronized with the example's owned files. Retain Nimbus and Fumapress acknowledgements in the packed README and public documentation. Independently written UI is recorded separately from any future copied source/assets; copied materials require their exact upstream license and notices.
 
@@ -35,5 +36,5 @@ Use Conventional Commit titles for squash merges (`fix:`, `feat:`, and `!` for b
 
 The Void consumer uses its own dependency graph with Node >=24.22.1 <25. See
 [the Void guide](packages/docs/README.md#void-support-since-050) for the public adapter version
-and `pnpm test:void`. This check installs packaged CLI output into a fresh
+and `vp run test:void`. This check installs packaged CLI output into a fresh
 project; the historical TSX pilot is kept only for baseline diagnostics.
