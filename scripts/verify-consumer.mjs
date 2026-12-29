@@ -113,7 +113,7 @@ assert.equal(
 );
 const packedMetadata = JSON.parse(await run("tar", ["-xOzf", tarball, "package/package.json"]));
 assert.deepEqual(packedMetadata, pkg, "Packed metadata differs from approved source");
-if (policy.stageEnabled === true) {
+if (policy.publishEnabled === true) {
   assert.deepEqual(
     metadataBlockers(pkg, policy, texts),
     [],

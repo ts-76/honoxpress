@@ -1,10 +1,10 @@
-name: Prepare and stage npm release
+name: Prepare and publish npm release
 on:
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: npm-stage-${{ github.repository }}-${{ github.ref }}
+  group: npm-production-${{ github.repository }}-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   quality:
@@ -38,12 +38,12 @@ jobs:
           name: npm-release-plan-${{ github.sha }}-attempt-${{ github.run_attempt }}
           path: release-plan.json
           retention-days: 7
-  stage:
+  publish:
     needs: [quality, prepare]
-    if: needs.prepare.outputs.ready == 'true' && github.ref_type == 'tag' && vars.NPM_STAGING_ENABLED == 'true'
+    if: needs.prepare.outputs.ready == 'true' && github.ref_type == 'tag' && github.actor == 'ts-76-release-dispatch[bot]' && vars.NPM_PRODUCTION_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    environment: npm-stage
+    environment: npm-production
     permissions:
       contents: read
       actions: read
@@ -64,18 +64,18 @@ jobs:
           path: accepted
       - name: Verify the locked fixed-dependency npm publisher
         run: node scripts/release/install-publisher.mjs
-      - name: Submit exact verified bytes; never approve or directly publish
+      - name: Publish approved tarball with OIDC
         env:
           GH_TOKEN: ${{ github.token }}
-          NPM_STAGE_AUTHORIZATION: protected-environment
+          NPM_PUBLISH_AUTHORIZATION: protected-environment
         run: |
           export NPM_RELEASE_CLI="$RELEASE_CLI"
           export RELEASE_ARTIFACT_ROOT="$GITHUB_WORKSPACE/accepted"
-          node scripts/release/stage-release.mjs
-      - name: Retain stage receipt for manual npm review and 2FA
+          node scripts/release/publish-release.mjs
+      - name: Retain publication receipt
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: npm-stage-receipt-${{ github.sha }}-attempt-${{ github.run_attempt }}
-          path: stage-receipt.json
+          name: npm-production-receipt-${{ github.sha }}-attempt-${{ github.run_attempt }}
+          path: publish-receipt.json
           retention-days: 7
           if-no-files-found: error

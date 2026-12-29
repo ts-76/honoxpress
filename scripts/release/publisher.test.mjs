@@ -21,7 +21,7 @@ import {
   publisherEnvironment,
   submitWithPublisher,
 } from "./publisher.mjs";
-import { sha256, stageReceipt } from "./release-gate.mjs";
+import { sha256, publishReceipt } from "./release-gate.mjs";
 
 function auditFixture() {
   const policy = structuredClone(loadPublisherPolicy());
@@ -166,7 +166,7 @@ await test("publisher subprocess strips existing credentials, proxy, runtime inj
   assert.equal(env.NODE_DISABLE_COMPILE_CACHE, "1");
 });
 
-function stageFixture() {
+function publishFixture() {
   const root = mkdtempSync(path.join(tmpdir(), "pnpm-publisher-test-"));
   const tarball = path.join(root, "accepted.tgz");
   const bytes = Buffer.from("fixed accepted archive fixture");
@@ -196,7 +196,6 @@ function stageFixture() {
     [plan.package.name]: {
       ...plan.package,
       integrity: plan.tarball.integrity,
-      stageId: "fixture-stage-id",
     },
   };
   return {
@@ -219,7 +218,7 @@ await test("OIDC HTTP transport accepts npm 201 Created and rejects failed excha
   t.after(() => {
     globalThis.fetch = original;
   });
-  const f = stageFixture();
+  const f = publishFixture();
   t.after(f.cleanup);
   let status = 201;
   globalThis.fetch = async (url, options) => {
@@ -246,7 +245,7 @@ await test("OIDC HTTP transport accepts npm 201 Created and rejects failed excha
 });
 
 await test("staging preserves bytes, uses only fresh scoped auth and provenance, and removes auth on success", async () => {
-  const f = stageFixture();
+  const f = publishFixture();
   let isolated;
   try {
     const result = await submitWithPublisher({
@@ -254,7 +253,7 @@ await test("staging preserves bytes, uses only fresh scoped auth and provenance,
       run: (binary, args, options) => {
         assert.equal(binary, process.execPath);
         assert.equal(args[0], f.binary);
-        assert.deepEqual(args.slice(1, 3), ["stage", "publish"]);
+        assert.deepEqual(args.slice(1, 2), ["publish"]);
         assert.ok(
           args.includes("--provenance=true") &&
             args.includes("--ignore-scripts") &&
@@ -265,7 +264,7 @@ await test("staging preserves bytes, uses only fresh scoped auth and provenance,
         );
         assert.equal(args[args.indexOf("--tag") + 1], "next");
         assert.equal(args[args.indexOf("--access") + 1], "public");
-        assert.deepEqual(readFileSync(args[3]), f.bytes);
+        assert.deepEqual(readFileSync(args[2]), f.bytes);
         const auth = options.env.NPM_CONFIG_USERCONFIG;
         assert.equal(
           readFileSync(auth, "utf8"),
@@ -279,7 +278,7 @@ await test("staging preserves bytes, uses only fresh scoped auth and provenance,
         return JSON.stringify(f.receipt);
       },
     });
-    assert.equal(result.stageId, "fixture-stage-id");
+    assert.equal(result.version, f.plan.package.version);
     assert.ok(!existsSync(isolated));
   } finally {
     f.cleanup();
@@ -287,7 +286,7 @@ await test("staging preserves bytes, uses only fresh scoped auth and provenance,
 });
 
 await test("OIDC missing token, wrong authority and changed accepted bytes stop before any CLI invocation", async () => {
-  const f = stageFixture();
+  const f = publishFixture();
   let calls = 0;
   const run = () => {
     calls++;
@@ -329,8 +328,8 @@ await test("OIDC missing token, wrong authority and changed accepted bytes stop 
   }
 });
 
-await test("failed CLI and invalid receipt remove temporary credentials and never retry staging", async () => {
-  const f = stageFixture();
+await test("failed CLI and invalid receipt remove temporary credentials and never retry publication", async () => {
+  const f = publishFixture();
   let calls = 0;
   try {
     await assert.rejects(
@@ -358,7 +357,7 @@ await test("failed CLI and invalid receipt remove temporary credentials and neve
     assert.deepEqual(readdirSync(f.root), ["accepted.tgz"]);
     assert.throws(
       () =>
-        stageReceipt(
+        publishReceipt(
           JSON.stringify({
             [f.plan.package.name]: {
               name: "wrong",
@@ -376,8 +375,8 @@ await test("failed CLI and invalid receipt remove temporary credentials and neve
   }
 });
 
-await test("missing execution coverage after stage submission stops completion without retry and removes credentials", async () => {
-  const f = stageFixture();
+await test("missing execution coverage after publication stops completion without retry and removes credentials", async () => {
+  const f = publishFixture();
   let calls = 0;
   try {
     await assert.rejects(

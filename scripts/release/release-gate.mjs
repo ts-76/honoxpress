@@ -52,7 +52,7 @@ export function approvedMetadataBlockers(pkg, policy, { licenseText = "", change
 
 export function metadataBlockers(pkg, policy, texts = {}) {
   const blockers = approvedMetadataBlockers(pkg, policy, texts);
-  if (policy.stageEnabled !== true) blockers.push("staging-disabled");
+  if (policy.publishEnabled !== true) blockers.push("publish-disabled");
   if (pkg.private !== false) blockers.push("package-private");
   if (typeof policy.provenance !== "boolean") blockers.push("provenance-decision");
   return blockers;
@@ -152,7 +152,7 @@ export async function createPlan({ root = process.cwd(), artifactRoot = root, co
     npmOwner: policy.npmOwner,
     npmVersion,
     registry,
-    stage: "not executed",
+    publication: "not executed",
     approval: "npm maintainer review and 2FA; never automated",
   };
 }
@@ -174,25 +174,25 @@ export async function registryPreflight(pkg, fetchImpl = fetch) {
   const existing = await query("");
   assert.ok(
     existing,
-    "Initial authenticated stage bootstrap required; Trusted Publishing needs an existing package",
+    "Initial authenticated bootstrap required; Trusted Publishing needs an existing package",
   );
   return existing;
 }
 
 export function requireEnvironmentReview(environment, deploymentPolicies) {
-  assert.equal(environment.name, "npm-stage", "Expected the npm-stage environment");
+  assert.equal(environment.name, "npm-production", "Expected the npm-production environment");
   assert.equal(environment.can_admins_bypass, false, "Environment approval must not be bypassable");
   assert.ok(
     environment.protection_rules?.some(
       (rule) =>
         rule.type === "required_reviewers" &&
-        rule.prevent_self_review === false &&
+        rule.prevent_self_review === true &&
         rule.reviewers?.length === 1 &&
         rule.reviewers[0].type === "User" &&
         rule.reviewers[0].reviewer?.login === "ts-76" &&
         rule.reviewers[0].reviewer?.id === 108617014,
     ),
-    "npm-stage must require owner ts-76 approval and allow self-review",
+    "npm-production must require owner ts-76 approval and prevent self-review",
   );
   assert.ok(
     environment.deployment_branch_policy?.custom_branch_policies === true &&
@@ -200,14 +200,13 @@ export function requireEnvironmentReview(environment, deploymentPolicies) {
       deploymentPolicies?.branch_policies?.length === 1 &&
       deploymentPolicies.branch_policies[0].type === "tag" &&
       deploymentPolicies.branch_policies[0].name === "v*",
-    "npm-stage must permit only v* tags",
+    "npm-production must permit only v* tags",
   );
 }
 
-export function stageArguments(plan, tarball) {
+export function publishArguments(plan, tarball) {
   assert.equal(plan.status, "ready", `Release blocked: ${plan.blockers.join(", ")}`);
   return [
-    "stage",
     "publish",
     path.resolve(tarball),
     "--ignore-scripts",
@@ -223,18 +222,13 @@ export function stageArguments(plan, tarball) {
   ];
 }
 
-export function stageReceipt(stdout, plan) {
+export function publishReceipt(stdout, plan) {
   const parsed = JSON.parse(stdout);
   assert.deepEqual(Object.keys(parsed), [plan.package.name], "Unexpected npm receipt package");
   const result = parsed[plan.package.name];
-  assert.equal(result.name, plan.package.name, "Stage receipt package changed");
-  assert.equal(result.version, plan.package.version, "Stage receipt version changed");
-  assert.equal(result.integrity, plan.tarball.integrity, "Stage receipt integrity changed");
-  assert.equal(
-    typeof result.stageId,
-    "string",
-    "Stage receipt missing; inspect npm before retrying",
-  );
-  assert.ok(result.stageId.length > 0, "Stage receipt missing; inspect npm before retrying");
+  assert.equal(result.name, plan.package.name, "Publication receipt package changed");
+  assert.equal(result.version, plan.package.version, "Publication receipt version changed");
+  assert.equal(result.integrity, plan.tarball.integrity, "Publication receipt integrity changed");
+  assert.equal(result.stageId, undefined, "Unexpected staging receipt");
   return result;
 }

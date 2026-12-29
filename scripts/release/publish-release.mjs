@@ -11,8 +11,12 @@ import {
   npmVersion,
 } from "./release-gate.mjs";
 
-assert.equal(process.env.GITHUB_ACTIONS, "true", "Staging is restricted to the reviewed workflow");
-assert.equal(process.env.NPM_STAGE_AUTHORIZATION, "protected-environment");
+assert.equal(
+  process.env.GITHUB_ACTIONS,
+  "true",
+  "Publication is restricted to the reviewed workflow",
+);
+assert.equal(process.env.NPM_PUBLISH_AUTHORIZATION, "protected-environment");
 assert.equal(process.env.GITHUB_REPOSITORY, "ts-76/honoxpress");
 assert.equal(process.env.GITHUB_REF_TYPE, "tag");
 const commit = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
@@ -34,12 +38,12 @@ const headers = {
   Accept: "application/vnd.github+json",
 };
 const envResponse = await fetch(
-  "https://api.github.com/repos/ts-76/honoxpress/environments/npm-stage",
+  "https://api.github.com/repos/ts-76/honoxpress/environments/npm-production",
   { headers, signal: AbortSignal.timeout(15000) },
 );
 assert.equal(envResponse.status, 200, "Cannot verify protected environment");
 const policyResponse = await fetch(
-  "https://api.github.com/repos/ts-76/honoxpress/environments/npm-stage/deployment-branch-policies",
+  "https://api.github.com/repos/ts-76/honoxpress/environments/npm-production/deployment-branch-policies",
   { headers, signal: AbortSignal.timeout(15000) },
 );
 assert.equal(policyResponse.status, 200, "Cannot verify environment tag restrictions");
@@ -74,12 +78,11 @@ const result = await submitWithPublisher({
   tarball: artifact.tarball,
 });
 await writeFile(
-  path.resolve("stage-receipt.json"),
+  path.resolve("publish-receipt.json"),
   JSON.stringify(
     {
       ...plan,
-      stage: "submitted; awaiting npm maintainer 2FA",
-      stageId: result.stageId,
+      published: result.name + "@" + result.version,
       publisherAudit,
       publisherReachability: result.reachability,
     },
@@ -87,6 +90,4 @@ await writeFile(
     2,
   ) + "\n",
 );
-console.log(
-  `Stage ${result.stageId} submitted. Review/download it in npm; approval with 2FA is manual.`,
-);
+console.log(`Published ${result.name}@${result.version}`);

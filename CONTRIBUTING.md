@@ -30,7 +30,7 @@ PR verification runs on the exact proposed commit with read-only repository acce
 
 ## Release PRs
 
-Use Conventional Commit titles for squash merges (`fix:`, `feat:`, and `!` for breaking changes). With a merge commit, ensure a Conventional Commit appears in the merged history. main push runs release-please to maintain a version/changelog PR. Review and pass its exact-head CI before merging; that merge creates a tag/GitHub Release and prepares accepted artifacts. npm staging submits only the accepted CI tarball with provenance through the protected `npm-stage` environment. The owner reviews the exact stage and completes npm 2FA; a tag, successful stage, or dry-run does not establish publication. Verify registry bytes and provenance after approval. Release/publisher configuration and checks are maintained under `scripts/release` and `.github/workflows`. Only the package in packages/docs is published; the root remains private. Existing v0.1.0 is the immutable bootstrap baseline.
+Use Conventional Commit titles for squash merges (`fix:`, `feat:`, and `!` for breaking changes). With a merge commit, ensure a Conventional Commit appears in the merged history. main push runs release-please to maintain a version/changelog PR. Review and pass its exact-head CI before merging; that merge creates a tag/GitHub Release and prepares accepted artifacts. The approved npm-production job publishes the accepted tarball directly with OIDC and provenance. Verify registry bytes and provenance after approval. Release/publisher configuration and checks are maintained under `scripts/release` and `.github/workflows`. Only the package in packages/docs is published; the root remains private. Existing v0.1.0 is the immutable bootstrap baseline.
 
 ## Void starter
 
@@ -38,3 +38,9 @@ The Void consumer uses its own dependency graph with Node >=24.22.1 <25. See
 [the Void guide](packages/docs/README.md#void-support-since-050) for the public adapter version
 and `vp run test:void`. This check installs packaged CLI output into a fresh
 project; the historical TSX pilot is kept only for baseline diagnostics.
+
+### Production approval
+
+The workflow keeps the filename `npm-stage.yml` registered with npm. It publishes directly through `npm-production`.
+
+For a reviewed release, enable `NPM_PRODUCTION_ENABLED` for the release window and dispatch `npm-stage.yml` at the matching v-prefixed tag through the ts-76-release-dispatch GitHub App. Check the commit, version, consumer results and artifact digest before approving `npm-production` as ts-76. Self-review and admin bypass must remain disabled. Approval publishes directly to npm with OIDC and provenance. Disable the variable afterwards. Verify registry integrity and provenance before retrying an uncertain upload.
