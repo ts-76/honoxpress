@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.7.1](https://github.com/ts-76/honoxpress/compare/v0.7.0...v0.7.1) (2026-12-30)
+
+### Maintenance
+
+- Update the starter project to Vite+ 1.9.0, align its Vite core and apply the ws 8 override to new installations.
+
 ## [0.7.0](https://github.com/ts-76/honoxpress/compare/v0.6.7...v0.7.0) (2026-12-21)
 
 
