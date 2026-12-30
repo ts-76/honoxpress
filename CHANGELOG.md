@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/ts-76/honoxpress/compare/v0.7.1...v0.8.0) (2026-12-30)
+
+
+### Features
+
+* update Void starters to 1.21 and the shared Markdown adapter ([#100](https://github.com/ts-76/honoxpress/issues/100)) ([b51e205](https://github.com/ts-76/honoxpress/commit/b51e205e19fe2130cf62b569a84f72d423b55508))
+
 ## [0.7.1](https://github.com/ts-76/honoxpress/compare/v0.7.0...v0.7.1) (2026-12-30)
 
 ### Maintenance
