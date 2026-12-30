@@ -1,5 +1,7 @@
 name: Verify
 on:
+  schedule:
+    - cron: "17 4 * * 1"
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
@@ -16,6 +18,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   publisher:
+    if: github.event_name != 'schedule'
     name: Fixed publisher on Node 24.22.1
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -40,6 +43,7 @@ jobs:
       matrix:
         stack: [vite, vp]
     env:
+      HX_VOID_LATEST: ${{ github.event_name == 'schedule' }}
       HX_VOID_STACK: ${{ matrix.stack }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -73,6 +77,7 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
   acceptance:
+    if: github.event_name != 'schedule'
     name: Node ${{ matrix.node }} acceptance
     runs-on: ubuntu-latest
     timeout-minutes: 25

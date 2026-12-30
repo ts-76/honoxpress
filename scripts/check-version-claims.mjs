@@ -102,9 +102,9 @@ export function versionClaimErrors({ root = repoRoot, files = {} } = {}) {
     );
     checkClaims(
       file,
-      /^New Void starters use [^\n]+?\bAdapter (\S+) retains the documented \[Void\/Cloudflare dependency risks\]\(https:\/\/github\.com\/ts-76\/void-plugin-hono-jsx\/blob\/v([^/]+)\/docs\/dependency-security\.md\)/gm,
+      /^New Void starters use [^\n]+?\bAdapter (\S+) uses \[the shared Markdown compiler\]\(https:\/\/github\.com\/ts-76\/void-plugin-hono-jsx\/blob\/v([^/]+)\/packages\/void-plugin-hono-jsx\/README\.md\)/gm,
       [adapterVersion, adapterVersion],
-      ["Void dependency risks adapter version", "Void dependency risks link version"],
+      ["Void compiler adapter version", "Void compiler link version"],
     );
   }
   checkClaims(
