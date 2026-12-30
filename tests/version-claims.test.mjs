@@ -94,7 +94,7 @@ void test("each current Void adapter statement is checked, even when another occ
         "and adapter 0.8.0 on Node",
         /Void starter adapter version/,
       ],
-      [`/blob/v${version}/`, "/blob/v0.8.0/", /Void dependency risks link version/],
+      [`/blob/v${version}/`, "/blob/v0.8.0/", /Void compiler link version/],
     ]) {
       const readme = source.replace(current, stale);
       assert.notEqual(readme, source);

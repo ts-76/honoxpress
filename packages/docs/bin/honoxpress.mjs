@@ -276,6 +276,22 @@ function install({ command, target, cwd, dryRun, starter, framework: selectedFra
   let originalRegistry;
   const addSource = (source, destination) => {
     let content = readFileSync(source);
+    if (isVoid && !starter && destination === "app/void-layout.tsx") {
+      // Existing 0.3–0.9 hosts expose HonoStyles through the pages subpath.
+      const manifest = join(root, "package.json");
+      if (existsSync(manifest) && lstatSync(manifest).isFile()) {
+        const pkg = JSON.parse(readFileSync(manifest, "utf8"));
+        const range =
+          pkg.dependencies?.["void-plugin-hono-jsx"] ??
+          pkg.devDependencies?.["void-plugin-hono-jsx"];
+        if (/^[~^=<> ]*0\.[3-9](?:\.|$)/.test(range ?? ""))
+          content = Buffer.from(
+            content
+              .toString("utf8")
+              .replace('from "void-plugin-hono-jsx"', 'from "void-plugin-hono-jsx/pages"'),
+          );
+      }
+    }
     if (source === join(templateRoot, "tabs.tsx")) {
       content = Buffer.from(
         content.toString("utf8").replaceAll('"./docs-content"', '"../components/docs-content"'),

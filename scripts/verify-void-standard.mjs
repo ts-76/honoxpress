@@ -8,6 +8,7 @@ import { createServer } from "node:net";
 import { createServer as createHttpServer } from "node:http";
 
 const root = resolve(import.meta.dirname, "..");
+process.env.VOID_INSPECTOR_PORT = "false";
 const stack = process.env.HX_VOID_STACK ?? "vite";
 assert.ok(["vite", "vp"].includes(stack), "HX_VOID_STACK must be vite or vp");
 const artifacts = join(root, "artifacts/void-standard", stack);
@@ -18,7 +19,13 @@ const template = JSON.parse(
 );
 const pluginRange = template.dependencies["void-plugin-hono-jsx"];
 assert.match(pluginRange, /^\^\d+\.\d+\.\d+$/);
-const pluginVersion = pluginRange.slice(1);
+const latest = process.env.HX_VOID_LATEST === "true";
+const pluginVersion = latest
+  ? execFileSync("npm", ["view", "void-plugin-hono-jsx@latest", "version"], {
+      encoding: "utf8",
+    }).trim()
+  : pluginRange.slice(1);
+assert.match(pluginVersion, /^\d+\.\d+\.\d+$/);
 const directory = await mkdtemp(join(tmpdir(), "honoxpress-void-standard-"));
 const project = join(directory, "site");
 const bootstrap = join(directory, "bootstrap");
@@ -146,10 +153,12 @@ try {
   const manifest = JSON.parse(await readFile(manifestFile, "utf8"));
   manifest.dependencies.honoxpress = `file:${tarball}`;
   assert.equal(manifest.dependencies["void-plugin-hono-jsx"], pluginRange);
+  // Exercise the exact release in CI, and probe future releases separately.
+  manifest.dependencies["void-plugin-hono-jsx"] = pluginVersion;
   manifest.devDependencies.playwright = "1.64.0";
   if (stack === "vp") {
-    manifest.devDependencies["vite-plus"] = "1.3.0";
-    manifest.devDependencies.vite = "npm:@voidzero-dev/vite-plus-core@1.3.0";
+    manifest.devDependencies["vite-plus"] = "1.12.0";
+    manifest.devDependencies.vite = "npm:@voidzero-dev/vite-plus-core@8.4.5000";
     manifest.overrides = { vite: "$vite" };
     for (const name of ["dev", "build", "preview"])
       manifest.scripts[name] = manifest.scripts[name].replace(

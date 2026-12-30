@@ -258,6 +258,24 @@ void test("code-group installs its dependencies and styles in an empty app", () 
   });
 });
 
+void test("Void layout keeps the adapter entrypoint of an existing application", () => {
+  for (const [version, entry] of [
+    ["^0.9.1", "void-plugin-hono-jsx/pages"],
+    ["^0.14.0", "void-plugin-hono-jsx"],
+  ]) {
+    withProject((directory) => {
+      const manifest = JSON.stringify({ dependencies: { "void-plugin-hono-jsx": version } });
+      writeFileSync(join(directory, "package.json"), manifest);
+      const result = invoke(directory, "init", "--framework", "void");
+      assert.equal(result.status, 0, result.stderr);
+      assert.ok(
+        readFileSync(join(directory, "app/void-layout.tsx"), "utf8").includes(`from "${entry}"`),
+      );
+      assert.equal(readFileSync(join(directory, "package.json"), "utf8"), manifest);
+    });
+  }
+});
+
 void test("Void starter uses the same conflict-safe installer and preserves its framework", () => {
   withProject((directory) => {
     const dry = invoke(directory, "init", "--framework", "void", "--starter", "--dry-run");

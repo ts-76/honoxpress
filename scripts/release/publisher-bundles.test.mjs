@@ -27,26 +27,31 @@ await test("bundled sources must match the audited installed packages", () => {
   assert.throws(() => verifyPublisherBundles(new Map(), inventory), /not inspected/);
 });
 
-await test("tar bundles must all match individual source paths and contents", () => {
+await test("tar must use all four raw modules and exclude unauditable bundles", () => {
+  const inventory = [{ name: "tar", version: "8.2.3" }];
   const files = new Map();
-  const sourceMap = (source, content) =>
-    JSON.stringify({ sources: [source], sourcesContent: [content] });
-  for (const format of ["commonjs", "esm"]) {
-    const dist = `node_modules/tar/dist/${format}`;
-    files.set(`${dist}/pack.js.map`, sourceMap("../../src/pack.ts", "pack source"));
-    files.set(`${dist}/index.min.js`, "core bundle");
-    files.set(`${dist}/index.min.js.map`, sourceMap("../../src/pack.ts", "pack source"));
-    files.set(`${dist}/server/index.min.js`, "server bundle");
-    files.set(`${dist}/server/index.min.js.map`, sourceMap("../../../src/pack.ts", "pack source"));
+  const pkg = { exports: { ".": {}, "./core": {} } };
+  for (const [condition, format, field] of [
+    ["require", "commonjs", "main"],
+    ["import", "esm", "module"],
+  ]) {
+    const base = `./dist/${format}/`;
+    pkg[field] = base + "server/index.js";
+    pkg.exports["."][condition] = { default: pkg[field] };
+    pkg.exports["./core"][condition] = { default: base + "index.js" };
+    for (const entry of ["server/index.js", "index.js"])
+      files.set(`node_modules/tar/dist/${format}/${entry}`, "module");
   }
-  const inventory = [{ name: "tar", version: "8.1.3" }];
+  const manifest = "node_modules/tar/package.json";
+  files.set(manifest, JSON.stringify(pkg));
   assert.equal(verifyPublisherBundles(files, inventory), 4);
-
-  const bundleMap = "node_modules/tar/dist/esm/server/index.min.js.map";
-  files.set(bundleMap, sourceMap("../../../src/other.ts", "pack source"));
-  assert.throws(() => verifyPublisherBundles(files, inventory), /Bundled tar source differs/);
-  files.set(bundleMap, sourceMap("../../../src/pack.ts", "different source"));
-  assert.throws(() => verifyPublisherBundles(files, inventory), /Bundled tar source differs/);
-  files.delete(bundleMap);
-  assert.throws(() => verifyPublisherBundles(files, inventory), /Missing tar bundle/);
+  const bundle = "node_modules/tar/dist/esm/core.min.js";
+  files.set(bundle, "unverified");
+  assert.throws(() => verifyPublisherBundles(files, inventory), /Unexpected tar bundle/);
+  files.delete(bundle);
+  files.set(manifest, JSON.stringify({ ...pkg, main: "./dist/commonjs/index.min.js" }));
+  assert.throws(() => verifyPublisherBundles(files, inventory), assert.AssertionError);
+  files.set(manifest, JSON.stringify(pkg));
+  files.delete("node_modules/tar/dist/esm/server/index.js");
+  assert.throws(() => verifyPublisherBundles(files, inventory), /Missing tar module/);
 });
